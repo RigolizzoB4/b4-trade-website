@@ -1,15 +1,17 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { CheckCircle, Users, Target, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { CheckCircle, Users, Target } from 'lucide-react';
 
-const HeroCarousel = () => {
-  const slides = useMemo(() => ([
+const SLIDE_INTERVAL_MS = 6000;
+const CTA_HOVER_REDIRECT_MS = 1600;
+
+const slides = [
     { img: 'https://customer-assets.emergentagent.com/job_finance-solutions-1/artifacts/zkqbmno5_Generated%20Image%20October%2002%2C%202025%20-%202_48AM.png', alt: 'Fachada com blur laranja', phrase: { pre: 'Crédito com segurança e ', highlight: 'agilidade', post: ' para sua empresa' }, pos: 'center' },
     { img: 'https://customer-assets.emergentagent.com/job_finance-solutions-1/artifacts/6l04g3ky_Generated%20Image%20October%2002%2C%202025%20-%202_48AM.png', alt: 'Equipe com blur laranja', phrase: { pre: 'Estruturação financeira que ', highlight: 'impulsiona', post: ' decisões' }, pos: 'center top' },
     { img: 'https://customer-assets.emergentagent.com/job_finance-solutions-1/artifacts/54hj098q_Generated%20Image%20October%2002%2C%202025%20-%203_54AM%20%281%29.png', alt: 'Cambuí Corporate com filtro laranja', phrase: { pre: 'Especialistas em viabilizar o seu ', highlight: 'próximo', post: ' passo' }, pos: 'center' },
     { img: 'https://customer-assets.emergentagent.com/job_finance-solutions-1/artifacts/d06ow8hl_Generated%20Image%20October%2002%2C%202025%20-%203_46AM%20%281%29.png', alt: 'Vista aérea Cambuí com overlay laranja', phrase: { pre: 'Capital inteligente para ', highlight: 'impulsionar', post: ' seus projetos' }, pos: 'center' },
-  ]), []);
+];
 
+const HeroCarousel = () => {
   const [index, setIndex] = useState(0);
   const [hover, setHover] = useState(false);
   const timeoutRef = useRef(null);
@@ -17,9 +19,9 @@ const HeroCarousel = () => {
   useEffect(() => {
     if (hover) return;
     timeoutRef.current && clearTimeout(timeoutRef.current);
-    timeoutRef.current = setTimeout(() => setIndex((prev) => (prev + 1) % slides.length), 6000);
+    timeoutRef.current = setTimeout(() => setIndex((prev) => (prev + 1) % slides.length), SLIDE_INTERVAL_MS);
     return () => timeoutRef.current && clearTimeout(timeoutRef.current);
-  }, [index, hover, slides.length]);
+  }, [index, hover]);
 
   return (
     <section className="relative overflow-hidden h-[calc(100vh-200px)]" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
@@ -27,7 +29,7 @@ const HeroCarousel = () => {
         {slides.map((s, i) => (
           <div key={i} className={`absolute inset-0 transition-opacity duration-700 ease-out ${i === index ? 'opacity-100' : 'opacity-0'}`} aria-hidden={i !== index}>
             <div className="w-full h-full relative">
-              <img src={s.img} alt={s.alt} className={`w-full h-full object-cover`} style={{ objectPosition: s.pos }} />
+              <img src={s.img} alt={s.alt} className="w-full h-full object-cover" style={{ objectPosition: s.pos }} />
               <div className="absolute inset-0 hero-orange-overlay" />
             </div>
           </div>
@@ -43,7 +45,7 @@ const HeroCarousel = () => {
             </h1>
             {/* CTA todo branco, sem linha, mais comprido e fino */}
             <div className="flex gap-4">
-              <a href="/insights" className="cta-split" onMouseEnter={(e)=>{const a=e.currentTarget;setTimeout(()=>{window.location.href='/insights'},1600);}}>
+              <a href="/insights" className="cta-split" onMouseEnter={() => { setTimeout(() => { window.location.href = '/insights'; }, CTA_HOVER_REDIRECT_MS); }}>
                 <span className="cta-left">Insights</span>
                 <span className="cta-box">
                   <span className="cta-square" />
