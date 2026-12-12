@@ -225,8 +225,7 @@ function translatePage(targetLanguage) {
                     }
                     return NodeFilter.FILTER_ACCEPT;
                 }
-            },
-            false
+            }
         );
 
         const textNodes = [];
@@ -238,34 +237,27 @@ function translatePage(targetLanguage) {
         console.log(`📝 Encontrados ${textNodes.length} nós de texto`);
 
         textNodes.forEach(textNode => {
-            let originalText = textNode.textContent.trim();
-            if (!originalText || originalText.length < 2) return;
+            const originalText = textNode.textContent.trim();
+            if (originalText.length < 2) return;
 
             let newText = originalText;
-            let hasChanged = false;
 
-            // Tentar tradução exata primeiro
-            Object.keys(translations).forEach(ptText => {
-                const translation = translations[ptText];
-
+            // A última entrada que casar vence (cada uma parte do texto original)
+            Object.entries(translations).forEach(([ptText, translation]) => {
                 // Tradução exata
                 if (originalText === ptText) {
                     newText = translation;
-                    hasChanged = true;
                     console.log(`✅ EXATA: "${ptText}" → "${translation}"`);
                 }
                 // Tradução parcial (palavra dentro do texto)
                 else if (originalText.includes(ptText) && ptText.length > 3) {
                     const regex = new RegExp(ptText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-                    if (regex.test(originalText)) {
-                        newText = originalText.replace(regex, translation);
-                        hasChanged = true;
-                        console.log(`🔄 PARCIAL: "${ptText}" → "${translation}" em "${originalText}"`);
-                    }
+                    newText = originalText.replace(regex, translation);
+                    console.log(`🔄 PARCIAL: "${ptText}" → "${translation}" em "${originalText}"`);
                 }
             });
 
-            if (hasChanged && newText !== originalText) {
+            if (newText !== originalText) {
                 textNode.textContent = textNode.textContent.replace(originalText, newText);
                 translatedCount++;
             }

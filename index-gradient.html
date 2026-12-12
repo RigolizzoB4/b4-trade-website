@@ -934,24 +934,17 @@ nav, .navbar-brand, button, input, select, textarea {
             numbers.forEach(number => {
                 const target = parseInt(number.getAttribute('data-target'));
                 const increment = target / 100;
+                const suffix = (target === 60 || target === 1000) ? '+' : '';
                 let current = 0;
-                
+
                 const timer = setInterval(() => {
                     current += increment;
                     if (current >= target) {
                         current = target;
                         clearInterval(timer);
                     }
-                    
-                    if (target === 1995) {
-                        number.textContent = Math.floor(current);
-                    } else if (target === 60) {
-                        number.textContent = Math.floor(current) + '+';
-                    } else if (target === 1000) {
-                        number.textContent = Math.floor(current) + '+';
-                    } else {
-                        number.textContent = Math.floor(current);
-                    }
+
+                    number.textContent = Math.floor(current) + suffix;
                 }, 20);
             });
         }
